@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piping Grade 2 quiz</title>
+<meta name="claude:search" content="A practice quiz for the Grade 2 building piping trade skills test, with past exam questions in Japanese asked in random order. Tap true/false or a multiple-choice letter and see the answer, English translation and explanation right away. Includes a timed mock test and a mistakes-only mode. Dark, phone-friendly flashcard-style quiz.">
+<style>
+/* VOICE: calm workshop drill, one thing at a time
+   IDEA: an exam answer sheet you tap with one thumb on the train
+   PICTURE: the question card itself, big Japanese text, big answer buttons
+   COLOUR and TYPE: charcoal ground, warm orange accent (same as the Anki cards), Noto Sans JP
+   LAYOUT: single column, controls at thumb height */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#232323);--card:light-dark(#fff,#2e2e2e);--ink:light-dark(#1d1b19,#e9e6e1);--dim:light-dark(#6b655e,#a29c94);--line:light-dark(#ddd6cc,#444);--acc:#e6a046;--ok:#4fae66;--ng:#d9645b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans JP","Hiragino Kaku Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="pq.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.top h1{font-size:20px;margin:0;line-height:1.2}
+.score{font-size:14px;color:var(--dim);white-space:nowrap}
+.home{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+</style>
+<div class="top"><h1 id="title">Piping Grade 2 quiz</h1><span class="score" id="score"></span><button class="home" id="homeBtn" hidden>Menu</button></div>
+
+<style>
+.menu{display:grid;gap:10px}
+.mode{display:block;width:100%;text-align:left;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:64px}
+.mode b{display:block;font-size:19px}.mode span{font-size:14px;color:var(--dim)}
+.mode.main{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+</style>
+<div id="menu" class="menu">
+  <button class="mode main" data-m="study"><b>Study mode</b><span id="studyInfo">Learn every question with all the help: words, kanji, pictures, other versions</span></button>
+  <button class="mode" data-m="en"><b>Read with word-by-word English</b><span id="enInfo">Japanese with readings, and English under every word</span></button>
+  <button class="mode" data-m="list"><b>All questions</b><span>Pick any question to study it</span></button>
+  <button class="mode" data-m="all"><b>Random</b><span>Endless questions from all past-exam questions</span></button>
+  <button class="mode" data-m="tf"><b>True / false only</b><span>○ or × questions</span></button>
+  <button class="mode" data-m="mc"><b>Multiple choice only</b><span>イ ロ ハ ニ questions</span></button>
+  <button class="mode" data-m="miss"><b>Mistakes</b><span id="missInfo">Questions you got wrong before</span></button>
+  <button class="mode" data-m="mock"><b>Mock test</b><span>25 true/false + 25 multiple choice · 1 hour 40 minutes · pass line 65%</span></button>
+  <button class="mode" data-m="enreset" id="enReset" hidden style="min-height:0;padding:10px 18px"><span>Start word-by-word reading over from #1</span></button>
+  <p class="note">Study mode: questions come in order (most common first). Get one wrong and it comes back after a few questions. Get it right and it waits longer each time (1, 3, 7, 14, 30, 60 days). Progress is saved on this phone only.</p>
+  <p class="note">Questions: past tests 2019–2025, plus other versions of some questions. Answers follow the official answer keys. Mistakes are saved on this phone only.</p>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--dim);margin-bottom:8px}
+.pill{border:1px solid var(--acc);border-radius:999px;padding:2px 10px;color:var(--ink)}
+.furi{margin-left:auto;border:1px solid var(--line);background:none;border-radius:999px;padding:4px 12px;font-size:13px}
+.qtext{font-size:23px;line-height:2}
+.qtext rt{font-size:.5em;visibility:hidden}
+.showfuri .qtext rt,.showfuri .opt rt{visibility:visible}
+.opt rt{visibility:hidden;font-size:.5em}
+.fig{margin:10px 0;text-align:center}.fig img{max-width:100%;background:#fff;border-radius:8px;padding:6px}
+.ans{display:grid;gap:10px;margin-top:14px}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:56px;text-align:left;font-size:19px;line-height:1.8;display:flex;gap:12px;align-items:baseline}
+.tfrow .btn{justify-content:center;font-size:40px;line-height:1.2}
+.btn .l{font-weight:700;color:var(--acc);flex:none}
+.btn.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.btn.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 18%,var(--card))}
+.btn.dim{opacity:.55}
+.btn:disabled{cursor:default}
+</style>
+<div id="quiz" hidden>
+  <div class="card" id="qcard">
+    <div class="meta"><span class="pill" id="qtype"></span><span id="qyears"></span><button class="furi" id="furiBtn">ふりがな OFF</button></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="fig" id="qfig"></div>
+    <div class="ans" id="qans"></div>
+  </div>
+
+  <style>
+  .fb{margin-top:14px;display:grid;gap:10px}
+  .verdict{font-size:22px;font-weight:700;text-align:center;padding:8px;border-radius:12px}
+  .verdict.ok{color:var(--ok)}.verdict.ng{color:var(--ng)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px}
+  .box rt{font-size:.55em}
+  .box h3{margin:0 0 4px;font-size:14px;color:var(--dim);font-weight:700}
+  .en{border-left:3px solid var(--line);padding-left:12px;color:var(--dim);font-size:15px}
+  .oe{padding:5px 0;border-bottom:1px solid var(--line)}.oe:last-child{border:0}
+  .next{position:sticky;bottom:12px;width:100%;padding:14px;border-radius:14px;border:0;background:var(--acc);color:#1b1206;font-size:19px;font-weight:700;min-height:56px;margin-top:6px}
+  </style>
+  <div class="fb" id="fb" hidden></div>
+  <div style="display:flex;gap:10px;position:sticky;bottom:12px"><button class="next" id="backBtn" hidden style="flex:0 0 30%;background:var(--card);color:var(--ink);border:1px solid var(--line);position:static">‹ Back</button><button class="next" id="nextBtn" hidden style="position:static">Next ›</button></div>
+</div>
+
+<style>
+.res{text-align:center}
+.big{font-size:56px;font-weight:700;line-height:1.1}
+.pass{color:var(--ok)}.fail{color:var(--ng)}
+.timer{font-variant-numeric:tabular-nums}
+.rv{text-align:left;margin-top:16px;display:grid;gap:8px}
+.rv button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px}
+</style>
+<div id="result" hidden class="card res"></div>
+<style>
+.sback{margin-top:4px;font-size:17px}
+.sback .pq-sec>summary{font-weight:700}
+.sback img{max-width:100%;background:#fff;border-radius:8px}
+.badge{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.badge.new{background:color-mix(in srgb,var(--acc) 30%,transparent)}.badge.rev{background:color-mix(in srgb,var(--ok) 30%,transparent)}.badge.again{background:color-mix(in srgb,var(--ng) 30%,transparent)}
+.qen{font-size:20px;line-height:1.6}
+.gl .qen,.gl+.qen{font-size:15px;color:var(--dim);margin-top:8px;line-height:1.5}
+.gl{line-height:1.2}
+.gu{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 1px 10px}
+.gj{font-size:21px;line-height:1.9;white-space:nowrap}
+.gl rt{visibility:visible!important;font-size:.5em}
+.ge{font-size:11px;line-height:1.2;color:var(--acc);max-width:6.5em;text-align:center;white-space:normal}
+.gl.fit .ge,.gl.fit .gw{max-width:none}
+.gc{border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:6px;padding:0 2px 2px;margin:0 3px 10px}
+.gparts{display:flex;align-items:flex-start}
+.gp{margin:0;opacity:.75}
+.gparts .gu{margin:0 2px}
+.gw{font-size:11px;line-height:1.2;color:var(--ink);opacity:.85;border-top:1px solid color-mix(in srgb,var(--acc) 50%,transparent);padding-top:2px;margin-top:2px;text-align:center;max-width:16em;align-self:stretch}
+.btn .gl{display:block}.btn .gj{font-size:18px}
+.oen{display:block;font-size:14px;color:var(--dim);line-height:1.4;margin-top:2px}
+.qlist{display:grid;gap:6px}
+.qlist button{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4}
+.qlist .n{font-weight:700;color:var(--acc);flex:0 0 3.2em}
+.qlist .dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}
+.dot.l1,.dot.l2{background:var(--acc)}.dot.l3,.dot.l4,.dot.l5,.dot.l6{background:var(--ok)}.dot.l0{background:var(--ng)}
+.done{text-align:center}
+.done .mode{text-align:center;margin-top:10px}
+</style>
+<div id="qlistv" hidden><p class="note" style="margin-top:0">Dot colors: grey = not studied yet, red = got it wrong last time, orange = learning, green = known.</p><div class="qlist" id="qlist"></div></div>
+<div id="donev" hidden class="card done"></div>
+</div>
+
+<script src="kb.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let Q=[],cur=null,mode='all',sess={n:0,ok:0},mock=null,furi=false,last=[],listPos=-1;
+const KEY='pg2quiz.v1.miss',SKEY='pg2quiz.v1.study';
+const DAY=864e5,STEPS=[0,1,3,7,14,30,60];
+const loadJ=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
+const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let miss=new Set(loadJ(KEY,'[]'));const saveMiss=s=>saveJ(KEY,[...s]);
+let ST=loadJ(SKEY,'{}');const saveST=()=>saveJ(SKEY,ST);
+let relearn=[]; // {id,at}
+const EKEY='pg2quiz.v1.enpos';let enPos=+loadJ(EKEY,'0')||0;
+
+const VIEWS=['menu','quiz','result','qlistv','donev'];
+function show(v){for(const id of VIEWS)$(id).hidden=id!==v;$('homeBtn').hidden=v==='menu';}
+function counts(){const now=Date.now();let due=0,nw=0,known=0;for(const q of Q){const s=ST[q.id];if(!s)nw++;else{if(s.d<=now)due++;if(s.l>=3)known++;}}return{due,nw,known}}
+function updEn(){if(!Q.length)return;$('enInfo').textContent=enPos>0&&enPos<Q.length?`Continue at #${Q[enPos].r} (${enPos+1} of ${Q.length}) · Japanese with English under every word`:`Read all ${Q.length} questions in Japanese, with readings and English under every word`;$('enReset').hidden=!(enPos>0);}
+function updMissInfo(){updEn();
+  $('missInfo').textContent=miss.size?`${miss.size} question${miss.size>1?'s':''} you got wrong`:'No mistakes saved yet';
+  if(Q.length){const c=counts();$('studyInfo').textContent=`${c.due} to review · ${c.nw} new · ${c.known} known (of ${Q.length})`;}
+}
+function pick(list){const c=list.filter(q=>!last.includes(q.id));const L=c.length?c:list;let t=L.reduce((s,q)=>s+(+q.w||1),0),r=Math.random()*t;for(const q of L){r-=(+q.w||1);if(r<=0)return q}return L[L.length-1];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const byId=id=>Q.find(q=>q.id===id);
+
+function start(m){
+  mode=m;sess={n:0,ok:0};last=[];relearn=[];
+  if(m==='enreset'){enPos=0;saveJ(EKEY,0);updMissInfo();return}
+  if(m==='en'){if(enPos>=Q.length)enPos=0;cur=Q[enPos];renderEn();show('quiz');window.scrollTo(0,0);return}
+  if(m==='list'){renderList();show('qlistv');window.scrollTo(0,0);return}
+  if(m==='mock'){
+    const tf=shuffle(Q.filter(q=>q.t==='tf'&&q.src==='past')).slice(0,25),mc=shuffle(Q.filter(q=>q.t==='mc'&&q.src==='past')).slice(0,25);
+    mock={list:[...tf,...mc],i:0,ans:[],end:Date.now()+100*60*1000};tick();
+  }else mock=null;
+  if(m==='miss'&&!miss.size){updMissInfo();return}
+  next();
+}
+function tick(){if(!mock)return;const s=Math.max(0,Math.round((mock.end-Date.now())/1000));
+  $('score').innerHTML=`<span class="timer">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span> · ${mock.i+1}/50`;
+  if(s<=0){finishMock();return}setTimeout(tick,1000)}
+
+let curKind='';
+function studyPick(){
+  const now=Date.now();
+  const r=relearn.find(x=>x.at<=sess.n);if(r){curKind='again';return byId(r.id)}
+  const due=Q.filter(q=>ST[q.id]&&ST[q.id].d<=now&&!relearn.some(x=>x.id===q.id)).sort((a,b)=>ST[a.id].d-ST[b.id].d);
+  if(due.length){curKind='rev';return due[0]}
+  const nw=Q.find(q=>!ST[q.id]);if(nw){curKind='new';return nw}
+  if(relearn.length){relearn.sort((a,b)=>a.at-b.at);curKind='again';return byId(relearn[0].id)}
+  return null;
+}
+function next(){
+  if(mock){if(mock.i>=mock.list.length)return finishMock();cur=mock.list[mock.i]}
+  else if(mode==='study'){cur=studyPick();if(!cur)return studyDone()}
+  else if(mode==='browse'){listPos++;if(listPos>=Q.length){renderList();show('qlistv');return}cur=Q[listPos]}
+  else{
+    let list=Q;
+    if(mode==='tf')list=Q.filter(q=>q.t==='tf');
+    if(mode==='mc')list=Q.filter(q=>q.t==='mc');
+    if(mode==='miss'){list=Q.filter(q=>miss.has(q.id));if(!list.length){show('menu');updMissInfo();return}}
+    cur=pick(list);last.push(cur.id);if(last.length>20)last.shift();
+  }
+  render();show('quiz');window.scrollTo(0,0);
+}
+function studyDone(){
+  const c=counts(),nd=Q.filter(q=>ST[q.id]).map(q=>ST[q.id].d).sort((a,b)=>a-b)[0];
+  $('donev').innerHTML=`<div class="big pass">✔</div><p><b>Nothing left to study right now.</b></p><p>${c.known} of ${Q.length} questions known.${nd?` Next review: ${new Date(nd).toLocaleDateString()}.`:''}</p><button class="mode main" id="dRand"><b>Keep practicing (random)</b></button><button class="mode" id="dMenu"><b>Back to menu</b></button>`;
+  show('donev');$('dRand').onclick=()=>start('all');$('dMenu').onclick=()=>{updMissInfo();show('menu')};
+}
+function gl(u){return u.map(x=>{
+  if(x[2]&&x[2].length){return `<span class="gu gc"><span class="gparts">${x[2].map(p=>`<span class="gu"><span class="gj">${p[0]}</span><span class="ge">${esc(p[1])}</span></span>`).join('')}</span><span class="gw">${esc(x[1])}</span></span>`}
+  return x[1]?`<span class="gu"><span class="gj">${x[0]}</span><span class="ge">${esc(x[1])}</span></span>`:`<span class="gu gp"><span class="gj">${x[0]}</span></span>`}).join('')}
+function fitGl(root){root.querySelectorAll('.gl').forEach(g=>{g.classList.add('fit');g.querySelectorAll('.gu').forEach(u=>{const j=u.querySelector(':scope>.gj,:scope>.gparts'),e=u.querySelector(':scope>.ge,:scope>.gw');if(!j||!e)return;e.style.maxWidth='';const w=Math.max(j.getBoundingClientRect().width,64);e.style.maxWidth=w+'px';});});}
+function renderEn(){
+  const q=cur;
+  $('furiBtn').hidden=true;$('backBtn').hidden=enPos<=0;
+  $('qtype').innerHTML=q.t==='tf'?'True or false?':'Pick one';
+  $('qyears').innerHTML=`#${q.r} · ${enPos+1} of ${Q.length}`+(q.y&&q.y.length?` · ${q.src==='past'?'On the test':'Other version'}: ${q.y.join(', ')}`:'');
+  $('qtext').innerHTML=(q.gl&&q.gl.length?`<div class="gl">${gl(q.gl)}</div>`:'')+`<div class="qen">${q.gl&&q.gl.length?'<b>In English:</b> ':''}${esc(q.en)}</div>`;
+  $('qfig').innerHTML=q.img?`<img src="${q.img}" alt="Figure for this question">`:'';
+  let h='';
+  if(q.t==='tf')h=`<div class="tfrow"><button class="btn" data-v="○" style="font-size:22px">True</button><button class="btn" data-v="×" style="font-size:22px">False</button></div>`;
+  else h=q.oe.map(o=>{const u=q.ogl&&q.ogl[o[0]];return `<button class="btn" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${u&&u.length?`<span class="gl">${gl(u)}</span><span class="oen">${o[1]}</span>`:o[1]}</span></button>`}).join('');
+  $('qans').innerHTML=h;fitGl($('qcard'));requestAnimationFrame(()=>fitGl($('qcard')));$('fb').hidden=true;$('nextBtn').hidden=false;$('nextBtn').textContent='Skip ›';
+  $('score').textContent=sess.n?`${sess.ok}/${sess.n} correct`:'';
+}
+function feedbackEn(q,v,ok){
+  const o=q.oe&&q.oe.find(x=>x[0]===q.a);
+  const ans=q.t==='tf'?(q.a==='○'?'True':'False'):`${q.a} ${o?o[1]:''}`;
+  let h=`<div class="verdict ${ok?'ok':'ng'}">${ok?'✔ Correct':'✘ Wrong'} — answer: ${ans}</div><div class="sback pq">`;
+  if(q.fig)h+=`<div class="pq-box"><b>Explained simply</b><br>${q.fig}</div>`;
+  if(q.fix)h+=`<div class="pq-box pq-fix"><b>✔ The correct statement</b><br>${q.fix}</div>`;
+  h+=`<div class="pq-box"><b>Why</b><br>${q.why}</div>`;
+  if(q.trap)h+=`<div class="pq-box pq-trap"><b>⚠ The trap</b><br>${q.trap}</div>`;
+  if(q.oe&&q.oe.length)h+=`<div class="pq-box"><b>Every option explained</b>${q.oe.map(x=>`<div class="pq-oe"><span class="${x[0]===q.a?'pq-ok':'pq-ng'}">${x[0]} ${x[0]===q.a?'✔':'✘'}</span> ${x[1]}<br>${x[2]}</div>`).join('')}</div>`;
+  h+='</div>';
+  $('fb').innerHTML=h;mergeRuby($('fb'));$('fb').hidden=false;$('nextBtn').hidden=false;$('nextBtn').textContent='Next ›';
+}
+function render(){
+  $('furiBtn').hidden=false;$('backBtn').hidden=true;$('nextBtn').textContent='Next ›';
+  const q=cur;
+  const kind=mode==='study'?({new:'<span class="badge new">New</span>',rev:'<span class="badge rev">Review</span>',again:'<span class="badge again">Again</span>'})[curKind]:'';
+  $('qtype').innerHTML=(q.t==='tf'?'○ or ×':'Pick イ ロ ハ ニ');
+  $('qyears').innerHTML=`${kind} #${q.r} · `+(q.y&&q.y.length?(q.src==='past'?'On the test: ':'Other version: ')+q.y.join(', '):'');
+  $('qtext').innerHTML=q.q;
+  $('qfig').innerHTML=q.img?`<img src="${q.img}" alt="Figure for this question">`:'';
+  let h='';
+  if(q.t==='tf')h=`<div class="tfrow"><button class="btn" data-v="○">○</button><button class="btn" data-v="×">×</button></div>`;
+  else h=q.o.map(o=>`<button class="btn opt" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${o[1]||'(see figure)'}</span></button>`).join('');
+  $('qans').innerHTML=h;mergeRuby($('qcard'));
+  $('fb').hidden=true;$('nextBtn').hidden=true;
+  if(!mock)$('score').textContent=sess.n?`${sess.ok}/${sess.n} correct`:'';
+}
+function studyGrade(q,ok){
+  const now=Date.now(),s=ST[q.id]||{l:0,d:0};
+  const inRe=relearn.findIndex(x=>x.id===q.id);
+  if(!ok){s.l=0;s.d=now;if(inRe>=0)relearn.splice(inRe,1);relearn.push({id:q.id,at:sess.n+3});}
+  else if(inRe>=0){relearn.splice(inRe,1);s.l=1;s.d=now+STEPS[1]*DAY;}
+  else{s.l=Math.min((s.l||0)+1,6);s.d=now+STEPS[s.l]*DAY;}
+  ST[q.id]=s;saveST();
+  return ok?(inRe>=0?'Next time: tomorrow':`Next time: in ${STEPS[s.l]} day${STEPS[s.l]>1?'s':''}`):'It will come back in a few questions';
+}
+function answer(v){
+  const q=cur,ok=v===q.a;
+  for(const b of $('qans').querySelectorAll('.btn')){b.disabled=true;
+    if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===v)b.classList.add('ng');else b.classList.add('dim');}
+  if(mock){mock.ans.push({q,v,ok});mock.i++;setTimeout(next,250);return}
+  sess.n++;if(ok)sess.ok++;
+  if(mode==='en'){feedbackEn(q,v,ok);$('score').textContent=`${sess.ok}/${sess.n} correct`;return}
+  if(ok){if(mode==='miss')miss.delete(q.id)}else miss.add(q.id);
+  saveMiss(miss);
+  const note=mode==='study'?studyGrade(q,ok):'';
+  feedback(q,v,ok,note);
+  $('score').textContent=`${sess.ok}/${sess.n} correct`;
+}
+function feedback(q,v,ok,note){
+  const opt=q.o&&q.o.find(o=>o[0]===q.a);
+  const ansTxt=q.t==='tf'?q.a:`${q.a} ${opt&&opt[1]?opt[1]:''}`;
+  let h=`<div class="verdict ${ok?'ok':'ng'}">${ok?'✔ Correct':'✘ Wrong'} — answer: ${ansTxt}</div>`;
+  if(note)h+=`<div class="note" style="text-align:center;margin:0">${note}</div>`;
+  h+=`<div class="sback pq">${q.b}</div>`;
+  $('fb').innerHTML=h;mergeRuby($('fb'));$('fb').hidden=false;$('nextBtn').hidden=false;
+}
+function renderList(){
+  $('qlist').innerHTML=Q.map((q,i)=>{const s=ST[q.id];const cls=s?('l'+s.l):'';return `<button data-i="${i}"><span class="dot ${cls}"></span><span class="n">#${q.r}</span><span>${esc(q.en)}</span></button>`}).join('');
+}
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode='browse';sess={n:0,ok:0};listPos=+b.dataset.i-1;next()});
+function finishMock(){
+  if(!mock)return;const a=mock.ans,c=a.filter(x=>x.ok).length,pct=Math.round(c/50*100),pass=pct>=65;
+  for(const x of a){if(x.ok)miss.delete(x.q.id);else miss.add(x.q.id)}saveMiss(miss);
+  const wrong=a.filter(x=>!x.ok);
+  $('result').innerHTML=`<div class="big ${pass?'pass':'fail'}">${pct}%</div><p>${c} of 50 correct${a.length<50?` (${50-a.length} unanswered)`:''} · pass line 65%</p><p class="${pass?'pass':'fail'}"><b>${pass?'Pass':'Not yet — keep going'}</b></p>`+
+    (wrong.length?`<div class="rv"><b>Review your mistakes (tap to see the answer)</b>${wrong.map((x,i)=>`<button data-i="${i}">#${x.q.r} · you chose ${esc(x.v)}</button>`).join('')}</div>`:'');
+  mock=null;$('score').textContent='';show('result');
+  $('result').querySelectorAll('.rv button').forEach(b=>b.onclick=()=>{const x=wrong[+b.dataset.i];cur=x.q;mode='review';render();answerShow(x.v);show('quiz')});
+}
+function answerShow(v){const q=cur,ok=v===q.a;for(const b of $('qans').querySelectorAll('.btn')){b.disabled=true;if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===v)b.classList.add('ng');else b.classList.add('dim')}feedback(q,v,ok,'');$('nextBtn').hidden=true}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// join side-by-side readings so long readings don't push kanji apart
+function okR(x){if(x.attributes.length)return false;let n=0;for(const c of x.childNodes){if(c.nodeType==1){if(c.tagName=='RT')n++;else if(c.tagName!='RB')return false}}return n==1}
+function baseR(x){let s='';for(const c of x.childNodes){if(c.nodeType==3)s+=c.nodeValue;else if(c.tagName=='RB')s+=c.textContent}return s}
+function mergeRuby(root){for(const r of root.querySelectorAll('ruby')){if(!r.parentNode||!okR(r))continue;let n=r.nextSibling;while(n&&n.nodeType==1&&n.tagName=='RUBY'&&okR(n)){const rt1=r.querySelector('rt'),rb=r.querySelector('rb'),b2=baseR(n);if(rb)rb.textContent+=b2;else r.insertBefore(document.createTextNode(b2),rt1);rt1.textContent+=n.querySelector('rt').textContent;const nx=n.nextSibling;n.remove();n=nx}}}
+window.addEventListener('resize',()=>{if(mode==='en')fitGl($('qcard'))});
+document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')mergeRuby(e.target)},true);
+
+$('menu').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b)start(b.dataset.m)});
+$('qans').addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&!b.disabled)answer(b.dataset.v)});
+$('nextBtn').onclick=()=>{if(mode==='en'){enPos++;if(enPos>=Q.length){enPos=Q.length;saveJ(EKEY,enPos);$('donev').innerHTML=`<div class="big pass">✔</div><p><b>You went through all ${Q.length} questions in English.</b></p><p>Now try Study mode with the Japanese.</p><button class="mode main" id="dMenu"><b>Back to menu</b></button>`;show('donev');$('dMenu').onclick=()=>{enPos=0;saveJ(EKEY,0);updMissInfo();show('menu')};return}saveJ(EKEY,enPos);cur=Q[enPos];renderEn();window.scrollTo(0,0);return}next()};
+$('backBtn').onclick=()=>{if(enPos>0){enPos--;saveJ(EKEY,enPos);cur=Q[enPos];renderEn();window.scrollTo(0,0)}};
+$('homeBtn').onclick=()=>{if(mock&&mock.ans.length){finishMock();return}mock=null;$('score').textContent='';updMissInfo();show('menu')};
+$('furiBtn').onclick=()=>{furi=!furi;document.body.classList.toggle('showfuri',furi);$('furiBtn').textContent=furi?'ふりがな ON':'ふりがな OFF'};
+document.addEventListener('keydown',e=>{if(!$('nextBtn').hidden&&(e.key==='Enter')){e.preventDefault();$('nextBtn').click()}});
+
+fetch('questions.json').then(r=>r.json()).then(d=>{Q=d;updMissInfo()}).catch(()=>{$('menu').insertAdjacentHTML('afterbegin','<p class="note">Could not load the questions. Please reload the page.</p>')});
+}
+</script>
+
+</body>
+</html>
