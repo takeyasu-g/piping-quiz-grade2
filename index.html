@@ -167,7 +167,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const byId=id=>Q.find(q=>q.id===id);
 
 function start(m){
-  mode=m;sess={n:0,ok:0};last=[];relearn=[];
+  mode=m;sess={n:0,ok:0,k:0,total:0};last=[];relearn=[];
   if(m==='enreset'){enPos=0;saveJ(EKEY,0);updMissInfo();return}
   if(m==='en'){if(enPos>=Q.length)enPos=0;cur=Q[enPos];renderEn();show('quiz');window.scrollTo(0,0);return}
   if(m==='list'){renderList();show('qlistv');window.scrollTo(0,0);return}
@@ -201,6 +201,7 @@ function next(){
     if(mode==='tf')list=Q.filter(q=>q.t==='tf');
     if(mode==='mc')list=Q.filter(q=>q.t==='mc');
     if(mode==='miss'){list=Q.filter(q=>miss.has(q.id));if(!list.length){show('menu');updMissInfo();return}}
+    if(!sess.total)sess.total=list.length;sess.k++;
     cur=pick(list);last.push(cur.id);if(last.length>20)last.shift();
   }
   render();show('quiz');window.scrollTo(0,0);
@@ -214,18 +215,23 @@ function gl(u){return u.map(x=>{
   if(x[2]&&x[2].length){return `<span class="gu gc"><span class="gparts">${x[2].map(p=>`<span class="gu"><span class="gj">${p[0]}</span><span class="ge">${esc(p[1])}</span></span>`).join('')}</span><span class="gw">${esc(x[1])}</span></span>`}
   return x[1]?`<span class="gu"><span class="gj">${x[0]}</span><span class="ge">${esc(x[1])}</span></span>`:`<span class="gu gp"><span class="gj">${x[0]}</span></span>`}).join('')}
 function fitGl(root){root.querySelectorAll('.gl').forEach(g=>{g.classList.add('fit');g.querySelectorAll('.gu').forEach(u=>{const j=u.querySelector(':scope>.gj,:scope>.gparts'),e=u.querySelector(':scope>.ge,:scope>.gw');if(!j||!e)return;e.style.maxWidth='';const w=Math.max(j.getBoundingClientRect().width,64);e.style.maxWidth=w+'px';});});}
+// top right: which question you are on, out of the total
+function showPos(){let k=0,t=Q.length;
+  if(mode==='en'||mode==='browse'||mode==='study')k=Q.indexOf(cur)+1;
+  else if(sess.total){t=sess.total;k=(sess.k-1)%t+1}
+  $('score').textContent=k?`${k} / ${t}`:'';}
 function renderEn(){
   const q=cur;
   $('furiBtn').hidden=true;$('backBtn').hidden=enPos<=0;
   $('qtype').innerHTML=q.t==='tf'?'True or false?':'Pick one';
-  $('qyears').innerHTML=`#${q.r} · ${enPos+1} of ${Q.length}`+(q.y&&q.y.length?` · ${q.src==='past'?'On the test':'Other version'}: ${q.y.join(', ')}`:'');
+  $('qyears').innerHTML=`#${q.r}`+(q.y&&q.y.length?` · ${q.src==='past'?'On the test':'Other version'}: ${q.y.join(', ')}`:'');
   $('qtext').innerHTML=(q.gl&&q.gl.length?`<div class="gl">${gl(q.gl)}</div>`:'')+`<div class="qen">${q.gl&&q.gl.length?'<b>In English:</b> ':''}${esc(q.en)}</div>`;
   $('qfig').innerHTML=q.img?`<img src="${q.img}" alt="Figure for this question">`:'';
   let h='';
   if(q.t==='tf')h=`<div class="tfrow"><button class="btn" data-v="○" style="font-size:22px">True</button><button class="btn" data-v="×" style="font-size:22px">False</button></div>`;
   else h=q.oe.map(o=>{const u=q.ogl&&q.ogl[o[0]];return `<button class="btn" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${u&&u.length?`<span class="gl">${gl(u)}</span><span class="oen">${o[1]}</span>`:o[1]}</span></button>`}).join('');
   $('qans').innerHTML=h;fitGl($('qcard'));requestAnimationFrame(()=>fitGl($('qcard')));$('fb').hidden=true;$('nextBtn').hidden=false;$('nextBtn').textContent='Skip ›';
-  $('score').textContent=sess.n?`${sess.ok}/${sess.n} correct`:'';
+  showPos();
 }
 function feedbackEn(q,v,ok){
   const o=q.oe&&q.oe.find(x=>x[0]===q.a);
@@ -252,7 +258,7 @@ function render(){
   else h=q.o.map(o=>`<button class="btn opt" data-v="${o[0]}"><span class="l">${o[0]}</span><span>${o[1]||'(see figure)'}</span></button>`).join('');
   $('qans').innerHTML=h;mergeRuby($('qcard'));
   $('fb').hidden=true;$('nextBtn').hidden=true;
-  if(!mock)$('score').textContent=sess.n?`${sess.ok}/${sess.n} correct`:'';
+  if(!mock)showPos();
 }
 function studyGrade(q,ok){
   const now=Date.now(),s=ST[q.id]||{l:0,d:0};
@@ -269,12 +275,11 @@ function answer(v){
     if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===v)b.classList.add('ng');else b.classList.add('dim');}
   if(mock){mock.ans.push({q,v,ok});mock.i++;setTimeout(next,250);return}
   sess.n++;if(ok)sess.ok++;
-  if(mode==='en'){feedbackEn(q,v,ok);$('score').textContent=`${sess.ok}/${sess.n} correct`;return}
+  if(mode==='en'){feedbackEn(q,v,ok);return}
   if(ok){if(mode==='miss')miss.delete(q.id)}else miss.add(q.id);
   saveMiss(miss);
   const note=mode==='study'?studyGrade(q,ok):'';
   feedback(q,v,ok,note);
-  $('score').textContent=`${sess.ok}/${sess.n} correct`;
 }
 function feedback(q,v,ok,note){
   const opt=q.o&&q.o.find(o=>o[0]===q.a);
@@ -287,7 +292,7 @@ function feedback(q,v,ok,note){
 function renderList(){
   $('qlist').innerHTML=Q.map((q,i)=>{const s=ST[q.id];const cls=s?('l'+s.l):'';return `<button data-i="${i}"><span class="dot ${cls}"></span><span class="n">#${q.r}</span><span>${esc(q.en)}</span></button>`}).join('');
 }
-$('qlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode='browse';sess={n:0,ok:0};listPos=+b.dataset.i-1;next()});
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode='browse';sess={n:0,ok:0,k:0,total:0};listPos=+b.dataset.i-1;next()});
 function finishMock(){
   if(!mock)return;const a=mock.ans,c=a.filter(x=>x.ok).length,pct=Math.round(c/50*100),pass=pct>=65;
   for(const x of a){if(x.ok)miss.delete(x.q.id);else miss.add(x.q.id)}saveMiss(miss);
