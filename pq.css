@@ -39,7 +39,8 @@
 .pq-ng { color: #d9645b; font-weight: bold; }
 .pq-g { padding: 4px 0; }
 
-/*rubyfix*/ ruby{ruby-align:center} rt{ruby-align:center}
+/*rubyfix*/ ruby{ruby-align:center;margin:0 .05em} rt{ruby-align:center}
+rt[data-n="1"],rt[data-n="2"]{font-size:.5em!important} rt[data-n="3"]{font-size:.45em!important} rt[data-n="4"]{font-size:.42em!important}
 
 
 .kb-box { margin: 20px auto 8px; max-width: 760px; text-align: left; font-family: inherit; }

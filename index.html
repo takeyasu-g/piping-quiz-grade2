@@ -64,6 +64,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .qtext rt{font-size:.5em;visibility:hidden}
 .showfuri .qtext rt,.showfuri .opt rt{visibility:visible}
 .opt rt{visibility:hidden;font-size:.5em}
+body:not(.showfuri) :is(.qtext,.opt) ruby:not(.gl ruby){margin:0}body:not(.showfuri) :is(.qtext,.opt) ruby:not(.gl ruby) rt{letter-spacing:-1em}
 .fig{margin:10px 0;text-align:center}.fig img{max-width:100%;background:#fff;border-radius:8px;padding:6px}
 .ans{display:grid;gap:10px;margin-top:14px}
 .tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -305,9 +306,8 @@ function finishMock(){
 function answerShow(v){const q=cur,ok=v===q.a;for(const b of $('qans').querySelectorAll('.btn')){b.disabled=true;if(b.dataset.v===q.a)b.classList.add('ok');else if(b.dataset.v===v)b.classList.add('ng');else b.classList.add('dim')}feedback(q,v,ok,'');$('nextBtn').hidden=true}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // join side-by-side readings so long readings don't push kanji apart
-function okR(x){if(x.attributes.length)return false;let n=0;for(const c of x.childNodes){if(c.nodeType==1){if(c.tagName=='RT')n++;else if(c.tagName!='RB')return false}}return n==1}
-function baseR(x){let s='';for(const c of x.childNodes){if(c.nodeType==3)s+=c.nodeValue;else if(c.tagName=='RB')s+=c.textContent}return s}
-function mergeRuby(root){for(const r of root.querySelectorAll('ruby')){if(!r.parentNode||!okR(r))continue;let n=r.nextSibling;while(n&&n.nodeType==1&&n.tagName=='RUBY'&&okR(n)){const rt1=r.querySelector('rt'),rb=r.querySelector('rb'),b2=baseR(n);if(rb)rb.textContent+=b2;else r.insertBefore(document.createTextNode(b2),rt1);rt1.textContent+=n.querySelector('rt').textContent;const nx=n.nextSibling;n.remove();n=nx}}}
+function mergeRuby(){for(const t of document.querySelectorAll('rt:not([data-n])')){const n=t.textContent.trim().replace(/[ゃゅょっ]/g,'x').length;t.setAttribute('data-n',n>3?4:n)}}
+new MutationObserver(mergeRuby).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('resize',()=>{if(mode==='en')fitGl($('qcard'))});
 document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS')mergeRuby(e.target)},true);
 
