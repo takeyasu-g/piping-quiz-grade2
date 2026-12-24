@@ -319,7 +319,7 @@ $('homeBtn').onclick=()=>{if(mock&&mock.ans.length){finishMock();return}mock=nul
 $('furiBtn').onclick=()=>{furi=!furi;document.body.classList.toggle('showfuri',furi);$('furiBtn').textContent=furi?'ふりがな ON':'ふりがな OFF'};
 document.addEventListener('keydown',e=>{if(!$('nextBtn').hidden&&(e.key==='Enter')){e.preventDefault();$('nextBtn').click()}});
 
-fetch('questions.json').then(r=>r.json()).then(d=>{Q=d;updMissInfo()}).catch(()=>{$('menu').insertAdjacentHTML('afterbegin','<p class="note">Could not load the questions. Please reload the page.</p>')});
+Promise.all([fetch('questions.json').then(r=>r.text()),fetch('pics.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([t,P])=>JSON.parse(t.replace(/img\/(pg2[de]_\w+\.svg)/g,(m,f)=>P[f]?'data:image/svg+xml,'+encodeURIComponent(P[f]).replace(/'/g,'%27'):m))).then(d=>{Q=d;updMissInfo()}).catch(()=>{$('menu').insertAdjacentHTML('afterbegin','<p class="note">Could not load the questions. Please reload the page.</p>')});
 }
 </script>
 
