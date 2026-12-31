@@ -154,7 +154,7 @@
     if (!d.open || d.getAttribute('data-done')) return;
     var box = d.querySelector('.kb-box');
     box.innerHTML = '<div class="kb-dim">Loading…</div>';
-    load('kanji_tree_v3m7.js', function () { return window.KT_VER === 'v3m7'; }, function () {
+    load('kanji_tree_v3m8.js', function () { return window.KT_VER === 'v3m8'; }, function () {
       render(d.getAttribute('data-w'), d.getAttribute('data-f'), box); d.setAttribute('data-done', '1');
       load('kanji_strokes.js', function () { return !!window.KS_DATA; }, function () { window.kbShapes(); });
     });

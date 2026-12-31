@@ -77,8 +77,8 @@ rt[data-n="1"],rt[data-n="2"]{font-size:.5em!important} rt[data-n="3"]{font-size
 .kb-box .kb-mn { font-size: 15px; margin-top: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(255,215,90,.10); border-left: 3px solid rgba(255,215,90,.6); line-height: 1.45; }
 .kb-box .kb-main { font-size: 23px; font-weight: bold; margin-top: 8px; line-height: 1.25; }
 .kb-box .kb-also { font-size: 13px; opacity: .65; margin-top: 2px; }
-.kb-box .kb-mn .kb-p { color: #6fb1ff; }
-.kb-box .kb-mn .kb-e { color: #ffb84d; }
+.kb-box .kb-mn .kb-p { color: light-dark(#1c64b8,#6fb1ff); }
+.kb-box .kb-mn .kb-e { color: light-dark(#a85400,#ffb84d); }
 .kb-box .kb-mn .kb-g { font-size: 1.15em; white-space: nowrap; }
 .kb-box .kb-mn ruby rt { font-size: .55em; opacity: .85; }
 .kb-box .kb-mn { line-height: 1.75; }
