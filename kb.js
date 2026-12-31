@@ -52,10 +52,10 @@
     var kids = n[2] || [], rds = (n[4] || []).slice(0, 1).concat((n[5] || []).slice(0, 1));
     var isRad = R && R.c === ch && !R.used;
     if (isRad) R.used = 1;
-    var name = isRad ? R.name : n[1], mean = isRad ? ((R.name || '').indexOf('(') >= 0 && R.mean.indexOf('form of') >= 0 ? '' : R.mean) : n[0];
+    var name = isRad ? R.name : n[1], mean = n[11] || (n[0] || '').split(',')[0];
     var info = '<span class="kb-pinfo">' + (name ? esc(name) + (mean ? ' · ' : '') : '') + '<span class="kb-dim">' + esc(mean) + '</span>' +
       (rds.length && !isRad ? ' <span class="kb-small">(' + esc(rds.join('、')) + ')</span>' : '') +
-      (isRad ? '<span class="kb-tag">部首</span>' : '') + ((n[3] & 4) ? '<span class="kb-shape">memory name</span>' : '') + '</span>';
+      (isRad ? '<span class="kb-tag">部首 ぶしゅ (radical)</span>' : '') + ((n[3] & 4) ? '<span class="kb-shape">memory name</span>' : '') + '</span>';
     var pc = '<span class="kb-pc">' + glyph(ch, n) + '</span>';
     if (!kids.length || (n[3] & 8) || depth > 8) return '<div class="kb-row"><span class="kb-arr"></span>' + pc + info + '</div>';
     var sub = (n[3] & 2) ? '<div class="kb-shapelbl">shape pieces (just the look, not the meaning)</div>' : '';
@@ -81,7 +81,7 @@
   function render(word, furi, box) {
     if (!box) return;
     var T = window.KT_DATA; if (!T) return;
-    var WR = wordReadings(furi), seen = {}, html = '';
+    var WR = wordReadings(furi), seen = {}, html = '', eq = [];
     for (var ch of word) {
       if (seen[ch] || !T[ch] || !/[㐀-鿿\u{20000}-\u{3ffff}々]/u.test(ch)) continue;
       seen[ch] = 1;
@@ -90,20 +90,22 @@
       for (var i = 0; i < kids.length; i++) parts += row(kids[i], T, 1, R);
       if (parts && (n[3] & 2)) parts = '<details class="tappable"><summary class="tappable"><div class="kb-row"><span class="kb-arr">▶</span><span class="kb-dim">shape pieces (just the look, not the meaning)</span></div></summary><div class="kb-kids">' + parts + '</div></details>';
       var radLine = '';
-      if (RI) radLine = '<div class="kb-radl"><span class="kb-tag" style="margin:0 6px 0 0">部首</span>' + (RI[3] === 1 ? esc(RI[0]) + ' ' + esc(RI[1]) + ' · this kanji is itself a radical' : esc(RI[0]) + ' ' + esc(RI[1]) + ' · ' + esc(RI[2])) + '</div>';
-      var mn = n[7] ? '<div class="kb-mn">💡 ' + n[7] + (n[10] ? '<div class="kb-shp" data-k="' + esc(ch) + '"></div>' : '') + '</div>' : '';
+      if (RI) radLine = '<div class="kb-radl"><span class="kb-tag" style="margin:0 6px 0 0">部首 ぶしゅ (radical)</span>' + (RI[3] === 1 ? esc(RI[0]) + ' ' + esc(RI[1]) + ' · this kanji is itself a radical' : esc(RI[0]) + ' ' + esc(RI[1]) + ' · ' + esc((T[RI[0]] && T[RI[0]][11]) || RI[2])) + '</div>';
+      var mn = n[7] ? '<div class="kb-mn">' + (n[12] ? '' : '💡 ') + n[7] + (n[10] ? '<div class="kb-shp" data-k="' + esc(ch) + '"></div>' : '') + '</div>' : '';
+      if (n[14]) mn += '<div class="kb-mn kb-snd">' + n[14] + '</div>';
+      eq.push('<ruby>' + esc(ch) + '<rt>' + esc(WR[ch] || '') + '</rt></ruby> ' + esc(n[12] || (n[0] || '').split(',')[0]));
       var rl = rdLine(n, WR[ch]);
       var here = WR[ch] && !rl[1] ? '<div class="kb-here">in this word: <span class="kb-on kb-hl" style="padding:0 6px;border-radius:8px;border:1px solid">' + esc(WR[ch]) + '</span></div>' : '';
       html += '<div class="kb-card" data-k="' + esc(ch) + '">' +
         '<div class="kb-head"><span class="kb-big"><span class="kb-char" data-k="' + esc(ch) + '" onclick="event.stopPropagation();window.kbReplay(this.getAttribute(\'data-k\'))">' + esc(ch) + '</span></span>' +
         '<div class="kb-rd">' + rl[0] + here + '</div></div>' +
-        '<div class="kb-mean">' + esc(n[0]) + '</div>' + radLine + mn +
+        (n[12] ? '<div class="kb-main">' + esc(n[12]) + '</div>' + (n[13] ? '<div class="kb-also">also: ' + esc(n[13]) + '</div>' : '') : '<div class="kb-mean">' + esc(n[0]) + '</div>') + mn + radLine +
         (parts ? '<div class="kb-parts">' + parts + '</div>' : '') +
         '<div class="kb-hint">Tap the big kanji to replay strokes · tap ▶ to see what a part is made of</div>' +
         '<details class="kb-moreb tappable" ontoggle="window.kbMore(this)"><summary class="tappable">▶ Words and all readings</summary><div class="kb-morec"></div></details>' +
         '</div>';
     }
-    box.innerHTML = html ? '<div class="kb-title">Kanji breakdown</div><div class="kb-grid">' + html + '</div>' : '<div class="kb-dim">No kanji in this word.</div>';
+    box.innerHTML = html ? '<div class="kb-title">Kanji breakdown</div>' + (eq.length > 1 ? '<div class="kb-eq">' + eq.join(' &nbsp;+&nbsp; ') + '</div>' : '') + '<div class="kb-grid">' + html + '</div>' : '<div class="kb-dim">No kanji in this word.</div>';
     if (window.kbShapes) { if (window.KS_DATA) window.kbShapes(); else load('kanji_strokes.js', function () { return !!window.KS_DATA; }, window.kbShapes); }
   }
   window.kbShapes = function () {
@@ -152,7 +154,7 @@
     if (!d.open || d.getAttribute('data-done')) return;
     var box = d.querySelector('.kb-box');
     box.innerHTML = '<div class="kb-dim">Loading…</div>';
-    load('kanji_tree_v3m6.js', function () { return window.KT_VER === 'v3m6'; }, function () {
+    load('kanji_tree_v3m7.js', function () { return window.KT_VER === 'v3m7'; }, function () {
       render(d.getAttribute('data-w'), d.getAttribute('data-f'), box); d.setAttribute('data-done', '1');
       load('kanji_strokes.js', function () { return !!window.KS_DATA; }, function () { window.kbShapes(); });
     });
